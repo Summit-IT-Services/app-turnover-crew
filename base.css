@@ -101,3 +101,71 @@ code{font:600 1.02rem ui-monospace,SFMono-Regular,Consolas,monospace;background:
 @media print{.side,.top,.tabbar,.noprint,#toast{display:none!important}.shell{display:block}.main{padding:0}.card{border:0}}
 
 .stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}@media (max-width:760px){.stats4{grid-template-columns:1fr 1fr}}
+
+/* ===================== v2 (12-10): polish, motion, sign-in panel ===================== */
+body{font-feature-settings:"cv11","ss01"}
+.stat b,.kc .amt,.tbl td{font-variant-numeric:tabular-nums}
+h1{font-size:clamp(1.55rem,2.4vw,1.95rem);letter-spacing:-.025em}
+.main{max-width:1240px}
+/* cards and rows: depth on hover, a colored stripe that tells status at a glance */
+.card{box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.card.row-between{padding:14px 16px;border-bottom:1px solid var(--line)}
+.list .item{position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.04);transition:border-color .15s,transform .15s,box-shadow .2s}
+.list .item:hover{transform:translateY(-1px);box-shadow:0 10px 24px -16px rgba(16,24,40,.35)}
+.list .item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.list .item:has(.chip.green)::before{background:#16a34a}.list .item:has(.chip.amber)::before{background:#d97706}
+.list .item:has(.chip.red)::before{background:#dc2626}.list .item:has(.chip.blue)::before{background:#2563eb}.list .item:has(.chip:not(.gray):not(.green):not(.amber):not(.red):not(.blue))::before{background:var(--accent)}
+/* stat tiles: a short accent rule above the number */
+.stat{position:relative;padding:18px 18px 16px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.stat::before{content:"";display:block;width:26px;height:4px;border-radius:4px;background:var(--accent);margin-bottom:12px;opacity:.85}
+.stat b{font-size:1.85rem;line-height:1.1}
+/* selects look like the rest of the inputs */
+select{appearance:none;-webkit-appearance:none;background:var(--field,#fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235f6b76' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") right .8em center/11px no-repeat;
+  border:1.5px solid var(--line);border-radius:11px;padding:.55em 2.2em .55em .8em;cursor:pointer}
+select:focus{border-color:var(--accent);outline:none}
+.form input:focus,.form select:focus,.form textarea:focus,select:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}
+/* sidebar: the current page gets an accent bar */
+.side{padding:22px 14px;background:radial-gradient(420px 260px at 0 0,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),var(--side,#111827)}
+.side .logo{padding:2px 8px 10px;font-size:1.08rem}
+.side nav a{position:relative;transition:background .2s,opacity .2s}
+.side nav a.on::before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--accent-on-dark,var(--accent))}
+.side nav a.on svg{color:var(--accent-on-dark,var(--accent))}
+.tabbar a.on svg{transform:translateY(-1px)}
+.tabbar a{position:relative}.tabbar a.on::before{content:"";position:absolute;top:-6px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+/* buttons: a clearer pressed state */
+.btn{box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 6px 14px -8px color-mix(in srgb,var(--accent) 80%,transparent)}
+.btn.ghost{box-shadow:none;background:var(--surface)}
+.btn.ghost:hover{border-color:var(--accent);filter:none}
+/* page change: the content rises in, blocks one after another */
+.main.enter>*{animation:rise .42s cubic-bezier(.2,.7,.2,1) both}
+.main.enter>*:nth-child(2){animation-delay:.04s}.main.enter>*:nth-child(3){animation-delay:.08s}.main.enter>*:nth-child(4){animation-delay:.12s}
+.main.enter>*:nth-child(5){animation-delay:.16s}.main.enter>*:nth-child(n+6){animation-delay:.2s}
+.main.enter .list .item,.main.enter .stats4 .stat,.main.enter .kc{animation:rise .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.08s + var(--i,0) * 45ms)}
+.main.enter .bar i{animation:grow .9s .2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes grow{from{width:0}}
+.check{transition:background .15s}.check:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.check input:checked{animation:pop .25s ease}
+@keyframes pop{50%{transform:scale(1.18)}}
+/* sign-in: a brand panel beside the form on wide screens */
+.auth.split{grid-template-columns:1.05fr 1fr;padding:0;place-items:stretch}
+.auth-aside{display:none}
+@media (min-width:960px){
+  .auth.split{display:grid}
+  .auth.split .auth-aside{display:flex;flex-direction:column;justify-content:center;gap:26px;padding:56px clamp(40px,5vw,80px);color:#eef1f4;
+    background:radial-gradient(600px 400px at 0 0,color-mix(in srgb,var(--accent) 45%,transparent),transparent 70%),radial-gradient(500px 400px at 100% 100%,color-mix(in srgb,var(--accent-on-dark,var(--accent)) 25%,transparent),transparent 70%),var(--side,#111827)}
+  .auth.split .auth-main{display:grid;place-items:center;padding:40px}
+}
+@media (max-width:959px){.auth.split .auth-main{display:grid;place-items:center}}
+.auth-aside .logo{font-size:1.25rem}.auth-aside .logo svg{color:var(--accent-on-dark,var(--accent))}
+.auth-aside h2{font-size:clamp(1.7rem,2.6vw,2.3rem);line-height:1.15;letter-spacing:-.025em;max-width:16em;margin:0}
+.auth-aside ul{list-style:none;margin:0;padding:0;display:grid;gap:14px;max-width:28em}
+.auth-aside li{display:flex;gap:12px;align-items:flex-start;color:#cfd6dc}.auth-aside li b{color:#fff;display:block}
+.auth-aside li svg{flex:none;color:var(--accent-on-dark,var(--accent));margin-top:2px}
+.idcard{align-self:flex-start;display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 18px;backdrop-filter:blur(6px);animation:float 6s ease-in-out infinite}
+.idcard .avatar{background:var(--accent-on-dark,var(--accent));color:#111}
+.idcard small{display:block;color:#aeb8c1;font-size:.75rem}.idcard code{background:rgba(255,255,255,.1);color:#fff}
+@keyframes float{50%{transform:translateY(-6px)}}
+.auth-card{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){.main.enter>*,.main.enter .list .item,.main.enter .stats4 .stat,.main.enter .kc,.main.enter .bar i,.auth-card,.idcard,.check input:checked{animation:none!important}}
+@media (min-width:960px){.auth.split .auth-card>.logo,.auth.split .auth-card>p.muted{display:none}}

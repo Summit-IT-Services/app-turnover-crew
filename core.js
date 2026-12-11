@@ -132,6 +132,21 @@
     if (typeof out === 'string') main.innerHTML = out;
     if (tab.mount) tab.mount(main, r.arg, u);
     main.focus && main.scrollTo && main.scrollTo(0, 0);
+    // a new page rises in and its numbers count up; a re-render of the same page (after a save) stays still
+    const key = location.hash || '#/';
+    if (key !== render.last) {
+      render.last = key; main.classList.add('enter');
+      main.querySelectorAll('.list .item, .stats4 .stat, .kc').forEach((el, i) => el.style.setProperty('--i', Math.min(i, 8)));
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) main.querySelectorAll('.stat b').forEach(countUp);
+    }
+  }
+  function countUp(b) {
+    const orig = b.textContent, m = orig.match(/^(\D*)([\d,]+)(\D*)$/); if (!m) return;
+    const to = +m[2].replace(/,/g, ''); if (!to) return;
+    const t0 = performance.now(), dur = 700;
+    const step = now => { const k = Math.min(1, (now - t0) / dur), v = Math.round(to * (1 - Math.pow(1 - k, 3)));
+      b.textContent = m[1] + (m[2].includes(',') || v >= 1000 && orig.includes(',') ? v.toLocaleString('en-US') : v) + m[3]; if (k < 1) requestAnimationFrame(step); else b.textContent = orig; };
+    requestAnimationFrame(step);
   }
   const roleLabel = k => (A.roles.find(r => r.key === k) || {}).label || k;
 
@@ -139,7 +154,13 @@
   function authView() {
     const roles = A.roles.map((r, i) => '<label class="opt"><input type="radio" name="role" value="' + r.key + '"' + (i ? '' : ' checked') + '>' + r.label + '</label>').join('');
     const demos = A.roles.map(r => '<button class="btn ghost" data-demo="' + r.key + '">' + Core.icon('user', 18) + ' Try as ' + r.short + '</button>').join('');
-    return '<div class="auth"><div class="auth-card"><div class="logo big">' + Core.icon(A.logo, 30) + '<b>' + A.name + '</b></div><p class="muted">' + A.tagline + '</p>' +
+    const feats = [['user', 'A login for everyone', 'Each person gets their own account and user ID.'],
+      ['users', A.roles.map(r => r.label).join(' · '), 'Each role sees only the screens it needs.'],
+      ['download', 'Installs like an app', 'From Chrome, or Add to Home Screen on iPhone. Works offline.']];
+    const aside = '<aside class="auth-aside"><div class="logo">' + Core.icon(A.logo, 26) + '<b>' + A.name + '</b></div><h2>' + Core.esc(A.tagline) + '</h2>' +
+      '<ul>' + feats.map(f => '<li>' + Core.icon(f[0], 20) + '<span><b>' + Core.esc(f[1]) + '</b>' + f[2] + '</span></li>').join('') + '</ul>' +
+      '<div class="idcard"><span class="avatar">' + Core.esc(A.demoUsers[0].name[0]) + '</span><span><small>Your user ID</small><code>' + A.idPrefix + '-7KQ2PX</code></span></div></aside>';
+    return '<div class="auth split">' + aside + '<div class="auth-main"><div class="auth-card"><div class="logo big">' + Core.icon(A.logo, 30) + '<b>' + A.name + '</b></div><p class="muted">' + A.tagline + '</p>' +
       '<div class="demo-row">' + demos + '</div><div class="or"><span>or use your own account</span></div>' +
       '<div class="seg2" role="tablist"><button data-mode="in" class="on">Sign in</button><button data-mode="up">Create account</button></div>' +
       '<form id="authf" class="form" autocomplete="on"><div class="up-only" hidden><label>Your name<input name="name" autocomplete="name"></label>' +
@@ -151,7 +172,7 @@
       '<p class="err" id="aerr" role="alert"></p><button class="btn block" type="submit" id="asub">Sign in</button></form>' +
       '<p class="fine">' + Core.icon('key', 14) + ' Demo app: accounts and data are stored only in this browser, with passwords hashed. ' +
       'A real build for your business keeps them on a secure server so your team shares them across devices.</p>' +
-      '<p class="fine"><a href="/">&larr; Built by Summit IT Services</a></p></div></div>';
+      '<p class="fine"><a href="/">&larr; Built by Summit IT Services</a></p></div></div></div>';
   }
   function bindAuth() {
     let mode = 'in'; const f = document.getElementById('authf');
